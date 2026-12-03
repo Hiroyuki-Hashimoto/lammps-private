@@ -1,7 +1,10 @@
 .. index:: fix deform/pressure
+.. index:: fix deform/pressure/kk
 
 fix deform/pressure command
 ===========================
+
+Accelerator Variants: *deform/pressure/kk*
 
 Syntax
 """"""
@@ -328,6 +331,10 @@ temperature or pressure during thermodynamic output via the
 :doc:`thermo_style custom <thermo_style>` command using the
 appropriate compute-ID. It also means that changing attributes of
 *thermo_temp* or *thermo_press* will have no effect on this fix.
+
+----------
+
+.. include:: accel_styles.rst
 
 Restart, fix_modify, output, run start/stop, minimize info
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""

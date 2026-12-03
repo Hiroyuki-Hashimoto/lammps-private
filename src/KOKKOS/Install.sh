@@ -194,6 +194,8 @@ action fix_damping_cundall_kokkos.cpp fix_damping_cundall.cpp
 action fix_damping_cundall_kokkos.h fix_damping_cundall.h
 action fix_deform_kokkos.cpp
 action fix_deform_kokkos.h
+action fix_deform_pressure_kokkos.cpp fix_deform_pressure.cpp
+action fix_deform_pressure_kokkos.h fix_deform_pressure.h
 action fix_drag_kokkos.cpp fix_drag.cpp
 action fix_drag_kokkos.h fix_drag.h
 action fix_baoab_kokkos.cpp fix_baoab.cpp
