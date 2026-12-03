@@ -1,7 +1,10 @@
 .. index:: pair_style granular
+.. index:: pair_style granular/kk
 
 pair_style granular command
 ===========================
+
+Accelerator Variants: *granular/kk*
 
 Syntax
 """"""
@@ -359,6 +362,10 @@ These extra quantities can be accessed by the :doc:`compute pair/local
 
 ----------
 
+.. include:: accel_styles.rst
+
+----------
+
 Restrictions
 """"""""""""
 
@@ -385,6 +392,19 @@ Accumulated values for individual contacts are saved to restart files
 but are not saved to data files.  Therefore, forces may differ
 significantly when a system is reloaded using the :doc:`read_data
 <read_data>` command.
+
+The KOKKOS version *granular/kk* computes only contacts that use the
+*hertz/material* normal model with *coeff_restitution* damping and the
+*mindlin/force* or *mindlin_rescale/force* tangential model, without
+rolling, twisting, or heat conduction models and without the
+*limit_damping* or *synchronized_verlet* keywords.  It stops with an error
+for all other combinations.  It requires the :doc:`newton <newton>` pair
+setting *off*, a half neighbor list (:doc:`package kokkos <package>`
+*neigh half*), and cannot be used together with rigid body fixes.
+
+The KOKKOS version cannot be used with commands that recompute the force
+between individual pairs of particles, such as :doc:`compute pair/local
+<compute_pair_local>`.  These commands stop with an error.
 
 Related commands
 """"""""""""""""
