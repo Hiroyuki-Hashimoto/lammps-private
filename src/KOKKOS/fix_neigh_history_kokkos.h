@@ -56,6 +56,8 @@ class FixNeighHistoryKokkos : public FixNeighHistory, public KokkosBase {
   int size_restart(int) override;
   double memory_usage() override;
 
+  void set_transfer_factor(int, double);
+
 // NOLINTNEXTLINE
   KOKKOS_INLINE_FUNCTION
   void operator()(TagFixNeighHistoryPreExchange, const int&) const;
@@ -90,6 +92,10 @@ class FixNeighHistoryKokkos : public FixNeighHistory, public KokkosBase {
   int nlocal,nsend,beyond_contact;
 
   typename AT::t_tagint_1d tag;
+
+  // factor applied to each history value when it is copied to the partner atom
+  DAT::tdual_kkfloat_1d k_transfer_factor;
+  typename AT::t_kkfloat_1d d_transfer_factor;
 
   typename AT::t_int_2d d_firstflag;
   typename AT::t_kkfloat_2d d_firstvalue;

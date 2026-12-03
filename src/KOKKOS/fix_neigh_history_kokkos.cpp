@@ -55,6 +55,12 @@ FixNeighHistoryKokkos<DeviceType>::FixNeighHistoryKokkos(LAMMPS *lmp, int narg, 
 
   d_count = typename AT::t_int_scalar("fix_neigh_history:count");
   h_count = Kokkos::create_mirror_view(d_count);
+
+  // by default the partner atom sees the negative of every history value
+
+  k_transfer_factor = DAT::tdual_kkfloat_1d("neighbor_history:transfer_factor",dnum);
+  for (int k = 0; k < dnum; k++) k_transfer_factor.view_host()(k) = -1.0;
+  k_transfer_factor.modify_host();
 }
 
 /* ---------------------------------------------------------------------- */
@@ -67,6 +73,22 @@ FixNeighHistoryKokkos<DeviceType>::~FixNeighHistoryKokkos()
   memoryKK->destroy_kokkos(k_npartner, npartner);
   memoryKK->destroy_kokkos(k_partner, partner);
   memoryKK->destroy_kokkos(k_valuepartner, valuepartner);
+}
+
+/* ----------------------------------------------------------------------
+   set the factor applied to history value k when the history of a contact
+   is copied to the partner atom
+------------------------------------------------------------------------- */
+
+template<class DeviceType>
+void FixNeighHistoryKokkos<DeviceType>::set_transfer_factor(int k, double value)
+{
+  if ((k < 0) || (k >= dnum))
+    error->all(FLERR,"Fix neigh/history/kk history index {} is out of range", k);
+
+  k_transfer_factor.sync_host();
+  k_transfer_factor.view_host()(k) = static_cast<KK_FLOAT>(value);
+  k_transfer_factor.modify_host();
 }
 
 /* ----------------------------------------------------------------------
@@ -101,7 +123,7 @@ void FixNeighHistoryKokkos<DeviceType>::pre_exchange()
 /* ----------------------------------------------------------------------
    newton OFF version
    do not need partner values from ghost atoms
-   assume J values are negative of I values
+   J values are the I values multiplied by the per-value transfer factors
 ------------------------------------------------------------------------- */
 
 template<class DeviceType>
@@ -115,6 +137,9 @@ void FixNeighHistoryKokkos<DeviceType>::pre_exchange_no_newton()
   k_npartner.sync<DeviceType>();
   k_partner.sync<DeviceType>();
   k_valuepartner.sync<DeviceType>();
+
+  k_transfer_factor.sync<DeviceType>();
+  d_transfer_factor = k_transfer_factor.view<DeviceType>();
 
   // NOTE: all operations until very end are with nlocal_neigh <= current nlocal
   // because previous neigh list was built with nlocal_neigh
@@ -187,7 +212,7 @@ void FixNeighHistoryKokkos<DeviceType>::operator()(TagFixNeighHistoryPreExchange
         if (m < maxpartner) {
           d_partner(j,m) = tag[i];
           for (int k = 0; k < dnum; k++)
-            d_valuepartner(j,dnum*m+k) = -d_firstvalue(i,dnum*jj+k);
+            d_valuepartner(j,dnum*m+k) = d_transfer_factor(k) * d_firstvalue(i,dnum*jj+k);
         } else {
           d_resize() = 1;
         }
