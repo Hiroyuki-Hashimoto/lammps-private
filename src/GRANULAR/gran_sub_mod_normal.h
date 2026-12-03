@@ -70,6 +70,7 @@ class GranSubModNormalHertz : public GranSubModNormal {
   GranSubModNormalHertz(class GranularModel *, class LAMMPS *);
   void coeffs_to_local() override;
   double calculate_forces() override;
+  [[nodiscard]] double get_k() const { return k; }
 
  protected:
   double k;

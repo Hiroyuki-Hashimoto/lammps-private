@@ -102,6 +102,8 @@ id_dummy = utils::strdup(std::string("NEIGH_HISTORY_GRANULAR_DUMMY") + std::to_s
 
 PairGranular::~PairGranular()
 {
+  if (copymode) return;
+
   delete[] svector;
   delete[] history_single;
 
