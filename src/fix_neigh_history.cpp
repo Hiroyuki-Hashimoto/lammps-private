@@ -23,6 +23,7 @@
 #include "neigh_list.h"
 #include "neighbor.h"
 #include "pair.h"
+#include "update.h"
 
 #include <cstring>
 
@@ -99,6 +100,8 @@ FixNeighHistory::FixNeighHistory(LAMMPS *lmp, int narg, char **arg) :
   int nlocal = atom->nlocal;
   for (int i = 0; i < nlocal; i++) npartner[i] = 0;
   maxpartner = 0;
+  partner_current = 1;
+  partner_step = update->ntimestep;
 
   nlocal_neigh = nall_neigh = 0;
   commflag = DEFAULT;
@@ -210,6 +213,23 @@ void FixNeighHistory::allocate_pages()
       dpage_neigh[i].init(dnum * oneatom, dnum * pgsize);
     }
   }
+}
+
+/* ----------------------------------------------------------------------
+   the pair style updates the per-neighbor history during the run, so the
+   per-atom partner arrays are out of date until the next pre_exchange()
+------------------------------------------------------------------------- */
+
+void FixNeighHistory::setup(int /*vflag*/)
+{
+  partner_current = 0;
+}
+
+/* ---------------------------------------------------------------------- */
+
+void FixNeighHistory::min_setup(int /*vflag*/)
+{
+  partner_current = 0;
 }
 
 /* ---------------------------------------------------------------------- */
@@ -716,6 +736,8 @@ void FixNeighHistory::min_post_neighbor()
 void FixNeighHistory::post_run()
 {
   pre_exchange();
+  partner_current = 1;
+  partner_step = update->ntimestep;
 }
 
 /* ----------------------------------------------------------------------
@@ -901,8 +923,12 @@ void FixNeighHistory::write_restart(FILE *fp)
 {
   // Call pre-exchange to copy updated history in page file
   // back into per-atom arrays prior to packing restart data
+  // between runs post_run() has already done this, and the neighbor list
+  //   may no longer match the current ghost atoms
+  // a run with "pre no" does not call setup(), so check the timestep
 
-  pre_exchange();
+  if (!partner_current || (update->whichflag && (update->ntimestep != partner_step)))
+    pre_exchange();
   if (comm->me == 0) {
     int size = 0;
     fwrite(&size, sizeof(int), 1, fp);

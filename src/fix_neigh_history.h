@@ -38,6 +38,8 @@ class FixNeighHistory : public Fix {
   ~FixNeighHistory() override;
   int setmask() override;
   void init() override;
+  void setup(int) override;
+  void min_setup(int) override;
   void setup_post_neighbor() override;
   void pre_exchange() override;
   void min_pre_exchange() override;
@@ -86,6 +88,8 @@ class FixNeighHistory : public Fix {
   tagint **partner;         // global atom IDs for the partners
   double **valuepartner;    // values for the partners
   int maxpartner;           // max # of partners for any of my atoms
+  int partner_current;      // 1 if partner arrays hold the latest history, else 0
+  bigint partner_step;      // timestep when partner_current was set to 1
 
   // per-atom data structs pointed to by partner & valuepartner
 
